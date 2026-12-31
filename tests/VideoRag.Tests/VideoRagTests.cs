@@ -118,6 +118,7 @@ public sealed class VideoRagTests(ThreeShots clip) : IClassFixture<ThreeShots>
         // The enricher sent the three stills in one request and its captions became the chunks' text.
         Assert.Equal(1, chat.Requests);
         Assert.Equal(3, chat.Images);
+        Assert.Equal(new CaptionReport(3, 0, 0), index.Captions[result.DocumentId]);
         var bars = Assert.Single(await index.SearchAsync("colour bars", top: 1));
         Assert.Equal($"## {Headers[1]}", bars.Context);
         Assert.Contains(CaptionClient.Captions[1], bars.Content);

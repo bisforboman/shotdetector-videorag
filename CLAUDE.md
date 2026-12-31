@@ -7,7 +7,7 @@ docs/decisions/2026-11-01-videorag-repo.md and 2026-10-31-videorag-sample.md, sc
 
 ## Layout
 
-- `src/VideoRag`: `VideoDocumentReader`, `SceneGrouper`, `VideoIndex`, `Transcripts.cs` (`Soundtrack` via
+- `src/VideoRag`: `VideoDocumentReader`, `CaptionRetry`, `SceneGrouper`, `VideoIndex`, `Transcripts.cs` (`Soundtrack` via
   ManagedCodecs, `WhisperTranscriber`), `Program` (the console); README.md there explains the design.
 - `tests/VideoRag.Tests`: xunit, offline; makes a 3-shot clip with `ffmpeg`.
 - `Directory.Packages.props`: central versions. MEDI is preview and pinned; Dependabot moves it.

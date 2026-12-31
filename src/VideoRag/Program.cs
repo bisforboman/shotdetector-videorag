@@ -157,6 +157,13 @@ foreach (var result in await index.AddAsync(videos))
     Console.WriteLine(result.Succeeded
         ? $"{result.DocumentId}: {result.Document!.Sections.Count} {(scenes is null ? "shots" : "scenes")}"
         : $"{result.DocumentId}: failed, {result.Exception!.Message}");
+    if (index.Captions.TryGetValue(result.DocumentId, out var captions))
+    {
+        if (captions.Retried > 0)
+            Console.Error.WriteLine($"  {captions.Retried} of {captions.Stills} stills had no caption from the batch and were asked for one by one.");
+        if (captions.Missing > 0)
+            Console.Error.WriteLine($"  Warning: {captions.Missing} of {captions.Stills} stills have no caption, so what they show isn't searchable{(captions.Error is { } e ? $": {e.Message}" : ".")}");
+    }
 }
 
 if (questions.Count == 0)
