@@ -90,7 +90,7 @@ times and its text.
 
 ## Caveats
 
-- MEDI is preview; the sample pins `10.11.0-preview.1.26513.7` (Directory.Packages.props) and may need changes on the
+- MEDI is preview; the sample pins `11.1.0-preview.1.26607.12` (Directory.Packages.props) and may need changes on the
   next one.
 - A shot is the unit unless `--scenes`: a long shot is one chunk (the chunker splits it only past its token limit).
   Scenes compare neighbours only, so a slow drift (A like B, B like C) can chain into one scene; the cap bounds it.

@@ -4,6 +4,10 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    groups:
+      # Each ManagedCodecs package requires the exact same version of the others, so they only move together.
+      managedcodecs:
+        patterns: ["ManagedCodecs.*"]
   - package-ecosystem: github-actions
     directories: ["/", "/.github/actions/btbn-ffmpeg"]
     schedule:

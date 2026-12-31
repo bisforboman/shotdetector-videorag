@@ -17,7 +17,7 @@ jobs:
       DOTNET_NOLOGO: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
       # FFmpeg 8.1's shared build: its ffmpeg makes the test clip, its libraries let the tests check the stills.
@@ -34,11 +34,11 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: models/stanza/en
-          key: stanza-en-tokenize-default_fast-ner-1.15.0
+          key: stanza-en-tokenize-default_fast-ner-1.19.0
       - name: Stanza's tokenizer and ner
         if: steps.stanza.outputs.cache-hit != 'true'
         run: |
-          dotnet tool install --tool-path .tools StanzaSharp.Tool --version 1.15.0
+          dotnet tool install --tool-path .tools StanzaSharp.Tool --version 1.19.0
           .tools/stanzasharp download models/stanza/en --processors tokenize
           .tools/stanzasharp download models/stanza/en --package default_fast --processors tokenize,ner
       - name: Stanza's models
