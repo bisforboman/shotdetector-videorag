@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DataIngestion;
 using Microsoft.Extensions.DataIngestion.Chunkers;
@@ -14,7 +15,8 @@ public sealed record Hit(string Context, string Content, double Score, IReadOnly
 
 /// <summary>
 /// Videos in an in-memory vector store, through DataIngestion's own pieces: <see cref="VideoDocumentReader"/>,
-/// <see cref="ImageAlternativeTextEnricher"/> (captions the stills with <paramref name="chat"/>), <see cref="SectionChunker"/>
+/// <see cref="ImageAlternativeTextEnricher"/> (captions the stills with <paramref name="chat"/>; <see cref="CaptionRetry"/>
+/// asks again for those it leaves without one, see <see cref="Captions"/>), <see cref="SectionChunker"/>
 /// (a chunk per shot, its header the context) and <see cref="VectorStoreWriter{T}"/> (embeds with <paramref name="embeddings"/>).
 /// With <paramref name="scenes"/>, <see cref="SceneGrouper"/> groups the captioned shots into scenes first: a chunk per scene.
 /// With <paramref name="sentences"/> (a StanzaSharp pipeline with at least its tokenizer), StanzaSharp's
@@ -38,6 +40,11 @@ public sealed class VideoIndex(IChatClient chat, IEmbeddingGenerator<string, Emb
     public static IReadOnlySet<string> EntityTypes { get; } =
         new HashSet<string> { "PERSON", "ORG", "GPE", "LOC", "FAC", "NORP", "EVENT", "WORK_OF_ART", "PRODUCT" };
 
+    readonly ConcurrentDictionary<string, CaptionReport> _captions = new();
+
+    /// <summary>How each added video's stills got their captions, by <see cref="IngestionResult.DocumentId"/>; none for a video without stills.</summary>
+    public IReadOnlyDictionary<string, CaptionReport> Captions => _captions;
+
     /// <summary>Reads, captions, chunks and stores the videos.</summary>
     public async Task<IReadOnlyList<IngestionResult>> AddAsync(IEnumerable<FileInfo> videos, CancellationToken cancellationToken = default)
     {
@@ -45,6 +52,7 @@ public sealed class VideoIndex(IChatClient chat, IEmbeddingGenerator<string, Emb
         IngestionChunker<string> chunker = sentences is null ? new SectionChunker(chunking) : new SentenceChunker(sentences, chunking);
         using var pipeline = new IngestionPipeline<string>(new VideoDocumentReader(options), chunker, _writer);
         pipeline.DocumentProcessors.Add(new ImageAlternativeTextEnricher(new EnricherOptions(chat)));
+        pipeline.DocumentProcessors.Add(new CaptionRetry(chat, (document, report) => _captions[document.Identifier] = report));
         if (scenes is not null)
             pipeline.DocumentProcessors.Add(new SceneGrouper(embeddings, scenes));
         if (entities is not null)

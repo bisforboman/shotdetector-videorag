@@ -39,7 +39,11 @@ video ──VideoDocumentReader──► one section per shot ──ImageAlterna
   section's first header the context of every chunk in it, and `VectorStoreWriter` stores that context. So each stored
   record says where in the video it is, with no custom chunker.
 - **`ImageAlternativeTextEnricher`** (MEDI's own) captions every still with a vision model; the chunker then embeds the
-  caption with the transcript. That's the visual and spoken search.
+  caption with the transcript. That's the visual and spoken search. It asks for up to 20 stills' captions as one JSON list,
+  and when the model returns another number of them it logs that and leaves the whole batch without.
+- **`CaptionRetry`** runs after it and asks for each still left without a caption on its own, in plain text. That's what
+  small local models need: on Sintel's trailer Qwen2.5-VL 3B returned 10 captions for 14 stills. The console says how many
+  were asked for again, and warns when stills have no caption even then (`VideoIndex.Captions` has the counts).
 - **`SceneGrouper`** (an `IngestionDocumentProcessor`, opt-in with `--scenes`) runs after the enricher: it embeds each
   shot's captions and transcript and merges a shot into the scene before it when its cosine similarity to the previous
   shot is at least `Threshold` (0.6, `--scene-threshold`; it depends on the embedding model), until the scene reaches
